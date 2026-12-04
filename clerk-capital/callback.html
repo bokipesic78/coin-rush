@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Authorization complete</title>
+<style>
+  :root { --navy:#0B1F33; --cream:#F4EFE6; --copper:#C08A3E; --muted:#B9C2CC; }
+  body { margin:0; background:var(--navy); color:var(--cream);
+         font:16px/1.6 -apple-system,"Segoe UI",Roboto,sans-serif; }
+  main { max-width:680px; margin:0 auto; padding:72px 24px; }
+  .kicker { color:var(--copper); letter-spacing:.18em; font-size:12px; font-weight:800;
+            text-transform:uppercase; }
+  h1 { font-family:Georgia,serif; font-size:34px; margin:10px 0 18px; }
+  .rule { width:64px; height:3px; background:var(--copper); margin:0 0 26px; }
+  p { color:var(--muted); }
+  code, textarea { display:block; width:100%; box-sizing:border-box; margin-top:14px;
+    background:#12263A; color:var(--cream); border:1px solid #2A4055; border-radius:8px;
+    padding:14px; font:14px/1.5 ui-monospace,Consolas,monospace; word-break:break-all; }
+  textarea { height:120px; resize:vertical; }
+  .warn { color:var(--copper); font-weight:600; }
+</style>
+</head>
+<body>
+<main>
+  <div class="kicker">Clerk &amp; Capital</div>
+  <h1 id="h">Authorization complete</h1>
+  <div class="rule"></div>
+  <p id="msg">Copy the code below and send it back. It expires in a few minutes.</p>
+
+  <code id="code">—</code>
+  <textarea id="full" readonly></textarea>
+
+  <p class="warn">This page only displays the code in your own browser. Nothing is transmitted anywhere.</p>
+</main>
+<script>
+  (function () {
+    var q = new URLSearchParams(location.search);
+    var code = q.get("code") || q.get("auth_code") || "";
+    var err  = q.get("error") || q.get("error_description") || "";
+    var state = q.get("state") || "";
+
+    var codeEl = document.getElementById("code");
+    var fullEl = document.getElementById("full");
+    fullEl.value = location.href;
+
+    if (err) {
+      document.getElementById("h").textContent = "Authorization failed";
+      document.getElementById("msg").textContent = err;
+      codeEl.textContent = "—";
+      return;
+    }
+    if (!code) {
+      document.getElementById("msg").textContent = "No code in the URL. Start the authorization again.";
+      codeEl.textContent = "—";
+      return;
+    }
+    codeEl.textContent = code;
+    document.getElementById("msg").textContent =
+      "Copy this code and send it back. State: " + (state || "(none)");
+  })();
+</script>
+</body>
+</html>
